@@ -3,6 +3,10 @@ const { fetchMatches, fetchMatchInfo } = require("../cricketApi");
 
 const MIN = 60 * 1000;
 
+// A match we track that is still not finished this many hours after its start
+// is cancelled (predictions refunded) so nothing stays "live" forever.
+const STUCK_HOURS = Number(process.env.MATCH_STUCK_HOURS || 72);
+
 // ---------- helpers ----------
 
 // CricAPI returns dateTimeGMT without a "Z" suffix, so add it.
@@ -248,7 +252,67 @@ async function syncMatches(log = console) {
       await resolveMarkets(match, m);
     }
 
-    const stats = { fetched: matches.length, created, updated, placeholders, usedToday };
+    // ---- catch-up: matches we track that are no longer in the API's first page ----
+    // Without this a match that dropped off the list would stay "LIVE" forever
+    // and its predictions would never be paid.
+    let caughtUp = 0;
+    let gaveUp = 0;
+    const seen = new Set(matches.map((m) => String(m.id)));
+    const stale = await prisma.match.findMany({
+      where: {
+        externalId: { not: null },
+        status: { in: ["UPCOMING", "LIVE"] },
+        startTime: { lt: new Date(Date.now() - 30 * MIN) },
+      },
+      orderBy: { startTime: "asc" },
+      take: 10,
+    });
+
+    let looked = 0;
+    for (const dbm of stale) {
+      if (seen.has(dbm.externalId)) continue; // handled above
+      if (looked >= 4) break; // at most 4 extra API hits per run
+      looked++;
+
+      let match = dbm;
+      try {
+        const info = await fetchMatchInfo(dbm.externalId);
+        if (info) {
+          match = await prisma.match.update({
+            where: { id: dbm.id },
+            data: {
+              status: mapStatus(info),
+              winner: info.matchWinner || winnerFromStatus(info) || dbm.winner,
+            },
+          });
+          await resolveMarkets(match, info);
+          caughtUp++;
+        }
+      } catch (e) {
+        log.warn?.(`catch-up failed for match ${dbm.id}: ${e.message}`);
+      }
+
+      // safety net: never finished for STUCK_HOURS -> cancel and refund
+      const age = Date.now() - dbm.startTime.getTime();
+      if (!["FINISHED", "CANCELLED"].includes(match.status) && age > STUCK_HOURS * 3600 * 1000) {
+        await prisma.match.update({ where: { id: dbm.id }, data: { status: "CANCELLED" } });
+        await prisma.market.updateMany({
+          where: { matchId: dbm.id, status: { in: ["OPEN", "LOCKED"] } },
+          data: { status: "CANCELLED" },
+        });
+        gaveUp++;
+      }
+    }
+
+    const stats = {
+      fetched: matches.length,
+      created,
+      updated,
+      placeholders,
+      caughtUp,
+      gaveUp,
+      usedToday,
+    };
     log.info?.(stats, "match sync done");
     return stats;
   } finally {

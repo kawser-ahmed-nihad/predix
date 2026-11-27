@@ -10,8 +10,8 @@
 // It uses DATABASE_URL from backend/.env, so that must be the SAME database Render uses.
 
 require("dotenv").config();
-const { prisma } = require("./src/lib/prisma");
-const { ensureMarkets, syncMatches } = require("./src/services/matchSync");
+const { prisma } = require("./src/Prisma/Db");
+const { ensureMarkets, syncMatches } = require("./src/lib/services/matchSync");
 
 async function add(teamA, teamB, minutes) {
   if (!teamA || !teamB) throw new Error('usage: add "TeamA" "TeamB" [minutesFromNow]');

@@ -3,7 +3,7 @@ const Fastify = require("fastify");
 const cors = require("@fastify/cors");
 const jwt = require("@fastify/jwt");
 const { authRoutes } = require("./src/routes/authRoutes");
-const { referralRoutes } = require("./src//routes/referral");
+const { referralRoutes } = require("./src/routes/referral");
 const { matchesRoutes } = require("./src/routes/matches");
 const { predictionsRoutes } = require("./src/routes/predictions");
 const { checkinRoutes } = require("./src/routes/checkin");
@@ -11,6 +11,7 @@ const { tasksRoutes } = require("./src/routes/tasks");
 const { withdrawalsRoutes } = require("./src/routes/withdrawals");
 const { adminExtraRoutes } = require("./src/routes/adminExtra");
 const { settingsRoutes } = require("./src/routes/settings");
+const { convertRoutes } = require("./src/routes/convert");
 const { startBot } = require("./src/lib/bot");
 const { adminRoutes } = require("./src/routes/admin");
 const { startJobs } = require("./src/jobs");
@@ -22,6 +23,9 @@ async function main() {
 
   const app = Fastify({ logger: true, trustProxy: true });
 
+  // Only your own frontend may call this API from a browser.
+  // FRONTEND_URL can hold several addresses separated by commas.
+  // Trailing "/" is removed, because the browser's Origin never has one.
   const allowedOrigins = (
     process.env.FRONTEND_URL || "https://fancy-horse-cc256e.netlify.app"
   )
@@ -39,7 +43,6 @@ async function main() {
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   });
-  
   await app.register(jwt, { secret: process.env.JWT_SECRET });
 
   app.get("/health", async () => ({ ok: true }));
@@ -52,6 +55,7 @@ async function main() {
   await app.register(withdrawalsRoutes, { prefix: "/withdrawals" });
   await app.register(adminExtraRoutes, { prefix: "/admin" });
   await app.register(settingsRoutes, { prefix: "/settings" });
+  await app.register(convertRoutes, { prefix: "/convert" });
   await app.register(adminRoutes, { prefix: "/admin" });
 
   await app.listen({ port: Number(process.env.PORT || 3000), host: "0.0.0.0" });

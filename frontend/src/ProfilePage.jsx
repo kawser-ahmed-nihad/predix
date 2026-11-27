@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import WebApp from "./tg.js";
-import { api, haptic } from "./api";
-import { msg, LEVEL, PRED_STATUS, WD_STATUS } from "./Errors";
-import { Bar, Card, Empty, Loading } from "./Components";
+import WebApp from "@twa-dev/sdk";
+import { api, haptic } from "../src/Api";
+import { msg, LEVEL, PRED_STATUS, WD_STATUS } from "../src/Errors";
+import { Bar, Card, Empty, Loading } from "../src/Components";
 
 const HIST = [
     { id: "", label: "সব" },
@@ -96,6 +96,10 @@ export default function ProfilePage({ user, refresh }) {
                     <Badge icon="🔥" title="Daily Streak" sub="টানা ৭ দিন চেক-ইন" value={best} max={7} />
                 </>
             )}
+
+            {/* points -> tokens */}
+            <h3>পয়েন্ট থেকে টোকেন</h3>
+            <ConvertBox onDone={() => { loadMoney(); refresh(); }} />
 
             {/* withdraw */}
             <h3>উইথড্রয়াল</h3>
@@ -209,6 +213,93 @@ function Badge({ icon, title, sub, value, max }) {
             </div>
             <p className="hint small">{sub}</p>
             <Bar value={value} max={max} />
+        </Card>
+    );
+}
+
+function ConvertBox({ onDone }) {
+    const [info, setInfo] = useState(null);
+    const [tokens, setTokens] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [note, setNote] = useState({ text: "", bad: false });
+
+    const load = () => api("/convert/info").then(setInfo).catch(() => { });
+    useEffect(() => {
+        load();
+    }, []);
+
+    if (!info) return <Loading />;
+
+    const t = Number(tokens) || 0;
+    const cost = t * info.pointsPerToken;
+    const blocked = !info.accountAgeOk || !info.predictionsOk;
+
+    const submit = async () => {
+        setBusy(true);
+        setNote({ text: "", bad: false });
+        try {
+            await api("/convert", { method: "POST", body: JSON.stringify({ tokens: t }) });
+            haptic("success");
+            setNote({ text: `✅ ${t} টোকেন পেয়েছেন (−${cost} পয়েন্ট)`, bad: false });
+            setTokens("");
+            await load();
+            onDone();
+        } catch (e) {
+            setNote({ text: msg(e), bad: true });
+        }
+        setBusy(false);
+    };
+
+    return (
+        <Card>
+            <div className="row between">
+                <span>আপনার পয়েন্ট</span>
+                <b>⭐ {info.points}</b>
+            </div>
+            <div className="row between small hint">
+                <span>হার</span>
+                <span>{info.pointsPerToken} পয়েন্ট = ১ টোকেন</span>
+            </div>
+            <div className="row between small hint">
+                <span>আজ আর নেওয়া যাবে</span>
+                <span>
+                    {info.left} টোকেন (দৈনিক সীমা {info.dailyCap})
+                </span>
+            </div>
+            <div className="row between small hint">
+                <span>ন্যূনতম</span>
+                <span>
+                    {info.minTokens} টোকেন ({info.minTokens * info.pointsPerToken} পয়েন্ট)
+                </span>
+            </div>
+
+            <input
+                className="input gap"
+                type="number"
+                inputMode="numeric"
+                placeholder="কত টোকেন নেবেন"
+                value={tokens}
+                onChange={(e) => setTokens(e.target.value)}
+            />
+            {t > 0 && <p className="small">খরচ: {cost} পয়েন্ট</p>}
+
+            {!info.accountAgeOk && (
+                <p className="err">
+                    নতুন অ্যাকাউন্ট থেকে {new Date(info.availableAt).toLocaleDateString("bn-BD")} এর পর রূপান্তর করতে পারবেন।
+                </p>
+            )}
+            {info.accountAgeOk && !info.predictionsOk && (
+                <p className="err">রূপান্তরের আগে কমপক্ষে {info.needPredictions}টি প্রেডিকশন করুন।</p>
+            )}
+            {note.text && <p className={note.bad ? "err" : "ok"}>{note.text}</p>}
+
+            <button
+                className="btn"
+                disabled={busy || blocked || t < info.minTokens || t > info.left || cost > info.points}
+                onClick={submit}
+            >
+                {busy ? "অপেক্ষা করুন..." : "টোকেনে রূপান্তর করুন"}
+            </button>
         </Card>
     );
 }
