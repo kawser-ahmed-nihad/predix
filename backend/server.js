@@ -15,6 +15,8 @@ const { convertRoutes } = require("./src/routes/convert");
 const { startBot } = require("./src/lib/bot");
 const { adminRoutes } = require("./src/routes/admin");
 const { startJobs } = require("./src/jobs");
+const { gamesRoutes } = require("./src/routes/Game");
+
 
 async function main() {
   for (const k of ["DATABASE_URL", "BOT_TOKEN", "JWT_SECRET"]) {
@@ -57,6 +59,7 @@ async function main() {
   await app.register(settingsRoutes, { prefix: "/settings" });
   await app.register(convertRoutes, { prefix: "/convert" });
   await app.register(adminRoutes, { prefix: "/admin" });
+  await app.register(gamesRoutes, { prefix: "/games" });
 
   await app.listen({ port: Number(process.env.PORT || 3000), host: "0.0.0.0" });
   startJobs(app.log);

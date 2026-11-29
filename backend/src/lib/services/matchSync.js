@@ -34,6 +34,18 @@ function tournamentName(m) {
 // Finals / play-offs often have "Tbc vs Tbc" until the teams are known.
 const isPlaceholder = (name) => /^(tbc|tbd|to be (confirmed|decided))\b/i.test(String(name || "").trim());
 
+// The WINNER market stays open for this many minutes AFTER the match starts,
+// then closes (so nobody predicts once the result is nearly clear).
+// Set WINNER_LOCK_AFTER_MIN=0 to close at the start as before.
+// Test matches last days, so they always close at the start.
+const WINNER_LOCK_AFTER_MIN = Number(process.env.WINNER_LOCK_AFTER_MIN ?? 30);
+function winnerLockTime(match) {
+  const after = /test|first.?class|\bfc\b/i.test(String(match.tournament || ""))
+    ? 0
+    : WINNER_LOCK_AFTER_MIN;
+  return new Date(match.startTime.getTime() + after * MIN);
+}
+
 // "Bangladesh won by 5 wickets"  ->  "Bangladesh"
 function winnerFromStatus(m) {
   const s = String(m.status || "").toLowerCase();
@@ -97,7 +109,7 @@ async function ensureMarkets(match) {
       options: teams,
       difficulty: "MEDIUM",
       reward: 10,
-      locksAt: match.startTime,
+      locksAt: winnerLockTime(match),
     });
   } else {
     rows.push({
@@ -156,7 +168,18 @@ async function resolveMarkets(match, apiMatch) {
       continue; // other types are resolved manually by an admin
     }
 
-    const result = matchOption(options, raw);
+    // The API sometimes renames a team after the market was created
+    // (e.g. "Twin Hills United" -> "UP Kings"). Markets keep their original
+    // option names, so if the name does not match, map by position:
+    // teamA <-> first option, teamB <-> last option.
+    let result = matchOption(options, raw);
+    if (!result && raw && options.length >= 2) {
+      if (matchOption([match.teamA], raw)) result = options[0];
+      else if (matchOption([match.teamB], raw)) result = options[options.length - 1];
+      if (result) {
+        console.warn(`[sync] market ${mk.id}: "${raw}" mapped by position to "${result}"`);
+      }
+    }
 
     if (result) {
       await prisma.market.update({
@@ -239,14 +262,26 @@ async function syncMatches(log = console) {
         // reschedule: keep OPEN markets' lock times in step with the start time
         if (existing && existing.startTime.getTime() !== startTime.getTime()) {
           await prisma.market.updateMany({
-            where: { matchId: match.id, status: "OPEN", type: "WINNER" },
-            data: { locksAt: startTime },
-          });
-          await prisma.market.updateMany({
             where: { matchId: match.id, status: "OPEN", type: "TOSS" },
             data: { locksAt: new Date(startTime.getTime() - 45 * MIN) },
           });
         }
+      }
+
+      // Keep the cricket WINNER market's lock time in step with the rule above,
+      // and (re)open it while the match is live and the lock time is still ahead.
+      if (match.sport === "cricket" && (match.status === "UPCOMING" || match.status === "LIVE")) {
+        const lockAt = winnerLockTime(match);
+        const stillOpen = lockAt.getTime() > Date.now();
+        await prisma.market.updateMany({
+          where: {
+            matchId: match.id,
+            type: "WINNER",
+            status: { in: ["OPEN", "LOCKED"] },
+            NOT: { locksAt: lockAt },
+          },
+          data: { locksAt: lockAt, status: stillOpen ? "OPEN" : "LOCKED" },
+        });
       }
 
       await resolveMarkets(match, m);

@@ -443,3 +443,18 @@ p {
   background: var(--btn);
   opacity: 1;
 }
+
+.card.bad {
+  color: var(--bad);
+}
+
+.chip {
+  display: inline-block;
+  min-width: 30px;
+  padding: 4px 8px;
+  margin: 3px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--hint);
+  font-weight: 600;
+}
