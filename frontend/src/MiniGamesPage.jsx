@@ -24,9 +24,36 @@ const CHOICE_LABELS = {
 };
 const cardLabel = (n) => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[n] || String(n));
 
+const DICE_FACES = [
+  { value: 1, dots: [5] },
+  { value: 2, dots: [1, 9] },
+  { value: 3, dots: [1, 5, 9] },
+  { value: 4, dots: [1, 3, 7, 9] },
+  { value: 5, dots: [1, 3, 5, 7, 9] },
+  { value: 6, dots: [1, 3, 4, 6, 7, 9] },
+];
+
+function DiceFace({ value, side }) {
+  const face = DICE_FACES[value - 1];
+  return <div className={`mg-dice-face ${side}`} aria-label={`Dice face ${value}`}>
+    {Array.from({ length: 9 }, (_, i) => <i key={i} className={face.dots.includes(i + 1) ? "pip" : ""} />)}
+  </div>;
+}
+
+function DiceCube() {
+  return <div className="mg-dice-cube">
+    <DiceFace value={1} side="front" />
+    <DiceFace value={6} side="back" />
+    <DiceFace value={3} side="right" />
+    <DiceFace value={4} side="left" />
+    <DiceFace value={2} side="top" />
+    <DiceFace value={5} side="bottom" />
+  </div>;
+}
+
 function RevealAnimation({ game }) {
   if (game === "head_tail") return <div className="mg-reveal-stage"><div className="mg-coin-stage spinning"><div className="mg-coin-3d"><span className="coin-face coin-head">H<small>HEAD</small></span><span className="coin-face coin-tail">T<small>TAIL</small></span></div></div><b>কয়েন টস হচ্ছে…</b><small>দেখি কোন দিক ওঠে!</small></div>;
-  if (game === "dice") return <div className="mg-reveal-stage"><div className="mg-dice-rolling">🎲</div><b>পাশা গড়াচ্ছে…</b></div>;
+  if (game === "dice") return <div className="mg-reveal-stage"><div className="mg-dice-scene rolling"><DiceCube /></div><b>পাশা গড়াচ্ছে…</b><small>ছয়টি পাশা ঘুরে ফলাফল নির্ধারণ করছে</small></div>;
   if (game === "higher_lower") return <div className="mg-reveal-stage"><div className="mg-card-flipping">🂠</div><b>নতুন কার্ড উল্টানো হচ্ছে…</b></div>;
   if (game === "color_pick") return <div className="mg-reveal-stage"><div className="mg-color-spinning">🔴 ⚫</div><b>রং প্রকাশ হচ্ছে…</b></div>;
   if (game === "find_ball") return <div className="mg-reveal-stage"><div className="mg-cups-shuffling">🥤　🥤　🥤</div><b>কাপগুলো মিশানো হচ্ছে…</b></div>;
@@ -41,7 +68,7 @@ function ResultVisual({ game, result }) {
     </div>;
   }
   if (game === "dice") {
-    return <div className="mg-reveal-dice">{["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][Number(result.outcome) - 1]}</div>;
+    return <div className="mg-dice-result-wrap"><div className={`mg-dice-scene show-${Number(result.outcome)}`}><DiceCube /></div><b>পাশায় উঠেছে {result.outcome}!</b></div>;
   }
   if (game === "higher_lower") {
     return <div className="mg-reveal-card">{result.outcome}</div>;
