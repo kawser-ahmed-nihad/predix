@@ -15,11 +15,34 @@ const OPTIONS = {
   dice: Array.from({ length: 6 }, (_, i) => [String(i + 1), String(i + 1)]),
   higher_lower: [["higher", "Higher ↑"], ["lower", "Lower ↓"], ["same", "Same"]],
   color_pick: [["red", "লাল"], ["black", "কালো"]],
-  find_ball: [["1", "১"], ["2", "২"], ["3", "৩"]],
+  find_ball: [["1", "কাপ ১"], ["2", "কাপ ২"], ["3", "কাপ ৩"]],
   rock_paper_scissors: [["rock", "✊ পাথর"], ["paper", "✋ কাগজ"], ["scissors", "✌️ কাঁচি"]],
 };
-const ICONS = { heads: "Head", tails: "Tail", rock: "পাথর", paper: "কাগজ", scissors: "কাঁচি" };
+const CHOICE_LABELS = {
+  heads: "Head", tails: "Tail", higher: "Higher", lower: "Lower", same: "Same",
+  red: "লাল", black: "কালো", rock: "পাথর", paper: "কাগজ", scissors: "কাঁচি",
+};
 const cardLabel = (n) => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[n] || String(n));
+
+function ResultVisual({ game, result }) {
+  if (game === "head_tail") {
+    return <div className="mg-reveal-coin">{result.outcome === "Head" ? "H" : "T"}</div>;
+  }
+  if (game === "dice") {
+    return <div className="mg-reveal-dice">{["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][Number(result.outcome) - 1]}</div>;
+  }
+  if (game === "higher_lower") {
+    return <div className="mg-reveal-card">{result.outcome}</div>;
+  }
+  if (game === "color_pick") {
+    return <div className={`mg-reveal-color ${result.outcome === "লাল" ? "red" : "black"}`}>{result.outcome}</div>;
+  }
+  if (game === "find_ball") {
+    const foundCup = Number(result.outcome.match(/\d+/)?.[0]);
+    return <div className="mg-reveal-cups">{[1, 2, 3].map((cup) => <span key={cup} className={cup === foundCup ? "found" : ""}>{cup === foundCup ? "🥎" : "🥤"}<small>কাপ {cup}</small></span>)}</div>;
+  }
+  return <div className="mg-reveal-rps">{CHOICE_LABELS[result.outcome] || result.outcome}</div>;
+}
 
 export default function MiniGamesPage({ refresh }) {
   const [info, setInfo] = useState(null);
@@ -36,38 +59,46 @@ export default function MiniGamesPage({ refresh }) {
   }
   useEffect(() => { loadInfo(); }, []);
 
-  async function start(game) {
+  async function start(gameId) {
     setBusy(true); setError(""); setResult(null); setChoice("");
     try {
       const data = await api("/mini-games/start", {
         method: "POST",
-        body: JSON.stringify({ game, mode: "paid" }),
+        body: JSON.stringify({ game: gameId, mode: "paid" }),
       });
-      setRound({ ...data, game });
-      setSelected(game);
+      setRound({ ...data, game: gameId });
+      setSelected(gameId);
       await loadInfo();
       refresh?.();
-    } catch (e) { setError(e.code === "ad_provider_not_configured" ? "বিজ্ঞাপন ব্যবস্থা এখনো সংযুক্ত হয়নি" : msg(e)); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setSelected(null);
+      setRound(null);
+      setError(e.code === "ad_provider_not_configured" ? "বিজ্ঞাপন ব্যবস্থা এখনো সংযুক্ত হয়নি" : msg(e));
+    } finally { setBusy(false); }
   }
 
   async function finish(value) {
-    if (!round || busy) return;
+    if (!round || busy || result) return;
     setChoice(value); setBusy(true); setError("");
     try {
       const data = await api("/mini-games/finish", {
         method: "POST",
         body: JSON.stringify({ roundId: round.roundId, choice: value }),
       });
-      setResult(data); setRound(null);
-      await loadInfo(); refresh?.();
+      setResult(data);
+      await loadInfo();
+      refresh?.();
     } catch (e) { setError(msg(e)); }
     finally { setBusy(false); }
   }
 
+  function backToGames() {
+    setRound(null); setSelected(null); setResult(null); setChoice(""); setError("");
+  }
+
   const game = GAMES.find((g) => g.id === selected);
   const options = selected ? OPTIONS[selected] : [];
-  const card = round?.game === "higher_lower" ? cardLabel(round.firstCard) : null;
+  const openingCard = round?.game === "higher_lower" ? cardLabel(round.firstCard) : null;
 
   return (
     <div className="mini-games">
@@ -93,22 +124,46 @@ export default function MiniGamesPage({ refresh }) {
 
       {error && <div className="card bad">{error}</div>}
 
-      {round && game ? (
+      {selected && game ? (
         <section className="mg-play">
-          <button className="mg-back" onClick={() => { setRound(null); setSelected(null); setResult(null); }}>← সব গেম</button>
+          {!result && <button className="mg-back" disabled={busy} onClick={backToGames}>← সব গেম</button>}
           <div className="mg-game-icon" style={{ background: game.color }}>{game.icon}</div>
           <h2>{game.title}</h2>
-          <p className="hint">সঠিক উত্তর দিলে <b>+{info?.rewards?.[selected] ?? 0} Tokens</b></p>
-          {selected === "higher_lower" && <div className="mg-card-display">{card}</div>}
-          {selected === "find_ball" && <p className="hint">তিনটি কাপের একটির নিচে বল লুকানো আছে।</p>}
-          {selected === "dice" && <p className="hint">পাশায় কোন সংখ্যা উঠবে অনুমান করো।</p>}
-          {selected === "rock_paper_scissors" && <p className="hint">কম্পিউটারের বিরুদ্ধে খেলো। Draw হলে Entry Points ফেরত পাবে।</p>}
-          <div className={selected === "dice" ? "mg-options dice" : "mg-options"}>
-            {options.map(([value, label]) => (
-              <button key={value} disabled={busy} className={choice === value ? "chosen" : ""} onClick={() => finish(value)}>{label}</button>
-            ))}
-          </div>
-          <small className="hint">Entry Fee: {info?.entryFee ?? 100} Points</small>
+          {!result && <p className="hint">সঠিক উত্তর দিলে <b>+{info?.rewards?.[selected] ?? 0} Tokens</b></p>}
+
+          {selected === "higher_lower" && (
+            <div className="mg-card-display">{result ? result.outcome : openingCard}</div>
+          )}
+          {selected === "find_ball" && !result && <p className="hint">তিনটি কাপের একটির নিচে বল লুকানো আছে।</p>}
+          {selected === "dice" && !result && <p className="hint">পাশায় কোন সংখ্যা উঠবে অনুমান করো।</p>}
+          {selected === "rock_paper_scissors" && !result && <p className="hint">কম্পিউটারের বিরুদ্ধে খেলো। Draw হলে Entry Points ফেরত পাবে।</p>}
+
+          {!result && (
+            <>
+              <div className={selected === "dice" ? "mg-options dice" : "mg-options"}>
+                {options.map(([value, label]) => (
+                  <button key={value} disabled={busy || !round} className={choice === value ? "chosen" : ""} onClick={() => finish(value)}>{label}</button>
+                ))}
+              </div>
+              <small className="hint">{busy ? "ফলাফল তৈরি হচ্ছে…" : `Entry Fee: ${info?.entryFee ?? 100} Points`}</small>
+            </>
+          )}
+
+          {result && (
+            <div className="mg-inline-result" key={String(result.roundId || result.outcome)}>
+              <div className="mg-result-caption">তোমার পছন্দ: <b>{CHOICE_LABELS[choice] || choice}</b></div>
+              <ResultVisual game={selected} result={result} />
+              <div className="mg-result-verdict">
+                <span>{result.win ? "🎉" : result.draw ? "🤝" : "🙂"}</span>
+                <h3>{result.win ? "তুমি জিতেছ!" : result.draw ? "ড্র হয়েছে!" : "এইবার হয়নি!"}</h3>
+                <p>ফলাফল: <b>{result.outcome}</b></p>
+              </div>
+              {result.reward > 0 && <strong className="mg-won">+{result.reward} Tokens</strong>}
+              {result.refund > 0 && <p className="ok">{result.refund} Points ফেরত দেওয়া হয়েছে</p>}
+              <div className="mg-result-balances"><span>⭐ {result.points} Points</span><span>🪙 {result.tokens} Tokens</span></div>
+              <button className="btn" onClick={backToGames}>আরেকটি গেম খেলো</button>
+            </div>
+          )}
         </section>
       ) : (
         <>
@@ -124,18 +179,6 @@ export default function MiniGamesPage({ refresh }) {
             ))}
           </div>
         </>
-      )}
-
-      {result && (
-        <div className="mg-result">
-          <div className="mg-result-icon">{result.win ? "🎉" : result.draw ? "🤝" : "🙂"}</div>
-          <h2>{result.win ? "তুমি জিতেছ!" : result.draw ? "ড্র হয়েছে!" : "এইবার হয়নি!"}</h2>
-          <p>ফলাফল: <b>{ICONS[result.outcome] || result.outcome}</b></p>
-          {result.reward > 0 && <strong className="mg-won">+{result.reward} Tokens</strong>}
-          {result.refund > 0 && <p className="ok">{result.refund} Points ফেরত দেওয়া হয়েছে</p>}
-          <div className="mg-result-balances"><span>⭐ {result.points} Points</span><span>🪙 {result.tokens} Tokens</span></div>
-          <button className="btn" onClick={() => { setResult(null); setSelected(null); }}>আরেকটি গেম খেলো</button>
-        </div>
       )}
     </div>
   );

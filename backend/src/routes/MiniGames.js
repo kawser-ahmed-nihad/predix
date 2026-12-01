@@ -22,6 +22,14 @@ const labels = {
   find_ball: "Find the Ball",
   rock_paper_scissors: "Rock Paper Scissors",
 };
+const VALID_CHOICES = {
+  head_tail: ["heads", "tails"],
+  dice: ["1", "2", "3", "4", "5", "6"],
+  higher_lower: ["higher", "lower", "same"],
+  color_pick: ["red", "black"],
+  find_ball: ["1", "2", "3"],
+  rock_paper_scissors: ["rock", "paper", "scissors"],
+};
 
 class ApiError extends Error {
   constructor(status, code, extra = {}) {
@@ -88,8 +96,6 @@ async function miniGamesRoutes(app) {
     if (!parsed.success) return reply.code(400).send({ error: "bad_request" });
     const { game, mode } = parsed.data;
     if (mode === "ad") {
-      // Never grant an ad-funded play based on a client-side flag. Connect a
-      // rewarded-ad provider and verify its server callback before enabling this.
       return reply.code(503).send({ error: "ad_provider_not_configured" });
     }
 
@@ -133,7 +139,7 @@ async function miniGamesRoutes(app) {
             note: `${game} entry fee`,
           },
         });
-        const firstCard = game === "higher_lower" ? Number(status.split("_").at(-1)) : null;
+        const firstCard = game === "higher_lower" ? Number(status.split("|")[2]) : null;
         return { id: created.id, firstCard };
       });
       return {
@@ -162,6 +168,8 @@ async function miniGamesRoutes(app) {
         const parts = round.status.split("|");
         const game = parts[1];
         if (!GAMES.includes(game)) throw new ApiError(400, "bad_round");
+        if (!VALID_CHOICES[game].includes(choice)) throw new ApiError(400, "invalid_choice");
+
         const r = rng(round.seed);
         let outcome;
         let win = false;
@@ -178,6 +186,7 @@ async function miniGamesRoutes(app) {
           displayOutcome = outcome;
         } else if (game === "higher_lower") {
           const first = Number(parts[2]);
+          r(); // The first random value was already used to deal the opening card.
           const second = 2 + pick(r, 13);
           outcome = second > first ? "higher" : second < first ? "lower" : "same";
           win = choice === outcome;
