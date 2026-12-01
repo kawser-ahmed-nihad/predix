@@ -105,14 +105,14 @@ async function miniGamesRoutes(app) {
         }
 
         await tx.gameRound.updateMany({
-          where: { userId: req.user.uid, status: { startsWith: "MG_OPEN_" } },
+          where: { userId: req.user.uid, status: { startsWith: "MG_OPEN|" } },
           data: { status: "MG_EXPIRED" },
         });
 
         const seed = Math.floor(Math.random() * 2147483647);
         const status = game === "higher_lower"
-          ? `MG_OPEN_${game}_${2 + pick(rng(seed), 13)}`
-          : `MG_OPEN_${game}`;
+          ? `MG_OPEN|${game}|${2 + pick(rng(seed), 13)}`
+          : `MG_OPEN|${game}`;
         const updated = await tx.user.update({
           where: { id: req.user.uid },
           data: { points: { decrement: ENTRY_POINTS } },
@@ -156,11 +156,11 @@ async function miniGamesRoutes(app) {
       const result = await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${req.user.uid} FOR UPDATE`;
         const round = await tx.gameRound.findUnique({ where: { id: roundId } });
-        if (!round || round.userId !== req.user.uid || !round.status.startsWith("MG_OPEN_")) {
+        if (!round || round.userId !== req.user.uid || !round.status.startsWith("MG_OPEN|")) {
           throw new ApiError(409, "round_closed");
         }
-        const parts = round.status.split("_");
-        const game = parts[2];
+        const parts = round.status.split("|");
+        const game = parts[1];
         if (!GAMES.includes(game)) throw new ApiError(400, "bad_round");
         const r = rng(round.seed);
         let outcome;
@@ -177,7 +177,7 @@ async function miniGamesRoutes(app) {
           win = choice === outcome;
           displayOutcome = outcome;
         } else if (game === "higher_lower") {
-          const first = Number(parts[3]);
+          const first = Number(parts[2]);
           const second = 2 + pick(r, 13);
           outcome = second > first ? "higher" : second < first ? "lower" : "same";
           win = choice === outcome;
