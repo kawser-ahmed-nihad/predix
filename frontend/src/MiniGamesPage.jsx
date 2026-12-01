@@ -24,9 +24,21 @@ const CHOICE_LABELS = {
 };
 const cardLabel = (n) => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[n] || String(n));
 
+function RevealAnimation({ game }) {
+  if (game === "head_tail") return <div className="mg-reveal-stage"><div className="mg-coin-stage spinning"><div className="mg-coin-3d"><span className="coin-face coin-head">H<small>HEAD</small></span><span className="coin-face coin-tail">T<small>TAIL</small></span></div></div><b>কয়েন টস হচ্ছে…</b><small>দেখি কোন দিক ওঠে!</small></div>;
+  if (game === "dice") return <div className="mg-reveal-stage"><div className="mg-dice-rolling">🎲</div><b>পাশা গড়াচ্ছে…</b></div>;
+  if (game === "higher_lower") return <div className="mg-reveal-stage"><div className="mg-card-flipping">🂠</div><b>নতুন কার্ড উল্টানো হচ্ছে…</b></div>;
+  if (game === "color_pick") return <div className="mg-reveal-stage"><div className="mg-color-spinning">🔴 ⚫</div><b>রং প্রকাশ হচ্ছে…</b></div>;
+  if (game === "find_ball") return <div className="mg-reveal-stage"><div className="mg-cups-shuffling">🥤　🥤　🥤</div><b>কাপগুলো মিশানো হচ্ছে…</b></div>;
+  return <div className="mg-reveal-stage"><div className="mg-rps-reveal">✊　✋　✌️</div><b>চাল প্রকাশ হচ্ছে…</b></div>;
+}
+
 function ResultVisual({ game, result }) {
   if (game === "head_tail") {
-    return <div className="mg-reveal-coin">{result.outcome === "Head" ? "H" : "T"}</div>;
+    const isHead = result.outcome === "Head";
+    return <div className={`mg-coin-stage landed ${isHead ? "land-head" : "land-tail"}`}>
+      <div className="mg-coin-3d"><span className="coin-face coin-head">H<small>HEAD</small></span><span className="coin-face coin-tail">T<small>TAIL</small></span></div>
+    </div>;
   }
   if (game === "dice") {
     return <div className="mg-reveal-dice">{["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][Number(result.outcome) - 1]}</div>;
@@ -51,6 +63,7 @@ export default function MiniGamesPage({ refresh }) {
   const [choice, setChoice] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  const [revealing, setRevealing] = useState(false);
   const [error, setError] = useState("");
 
   async function loadInfo() {
@@ -79,17 +92,18 @@ export default function MiniGamesPage({ refresh }) {
 
   async function finish(value) {
     if (!round || busy || result) return;
-    setChoice(value); setBusy(true); setError("");
+    setChoice(value); setBusy(true); setRevealing(true); setError("");
     try {
       const data = await api("/mini-games/finish", {
         method: "POST",
         body: JSON.stringify({ roundId: round.roundId, choice: value }),
       });
+      await new Promise((resolve) => setTimeout(resolve, 1800));
       setResult(data);
       await loadInfo();
       refresh?.();
     } catch (e) { setError(msg(e)); }
-    finally { setBusy(false); }
+    finally { setRevealing(false); setBusy(false); }
   }
 
   function backToGames() {
@@ -125,9 +139,9 @@ export default function MiniGamesPage({ refresh }) {
       {error && <div className="card bad">{error}</div>}
 
       {selected && game ? (
-        <section className="mg-play">
+        <section className="mg-play mg-play-premium">
           {!result && <button className="mg-back" disabled={busy} onClick={backToGames}>← সব গেম</button>}
-          <div className="mg-game-icon" style={{ background: game.color }}>{game.icon}</div>
+          <div className="mg-game-topline"><span className="mg-game-icon" style={{ background: game.color }}>{game.icon}</span><span className="mg-live-pill">● LIVE GAME</span></div>
           <h2>{game.title}</h2>
           {!result && <p className="hint">সঠিক উত্তর দিলে <b>+{info?.rewards?.[selected] ?? 0} Tokens</b></p>}
 
@@ -138,7 +152,9 @@ export default function MiniGamesPage({ refresh }) {
           {selected === "dice" && !result && <p className="hint">পাশায় কোন সংখ্যা উঠবে অনুমান করো।</p>}
           {selected === "rock_paper_scissors" && !result && <p className="hint">কম্পিউটারের বিরুদ্ধে খেলো। Draw হলে Entry Points ফেরত পাবে।</p>}
 
-          {!result && (
+          {revealing && <RevealAnimation game={selected} />}
+
+          {!result && !revealing && (
             <>
               <div className={selected === "dice" ? "mg-options dice" : "mg-options"}>
                 {options.map(([value, label]) => (
@@ -161,7 +177,7 @@ export default function MiniGamesPage({ refresh }) {
               {result.reward > 0 && <strong className="mg-won">+{result.reward} Tokens</strong>}
               {result.refund > 0 && <p className="ok">{result.refund} Points ফেরত দেওয়া হয়েছে</p>}
               <div className="mg-result-balances"><span>⭐ {result.points} Points</span><span>🪙 {result.tokens} Tokens</span></div>
-              <button className="btn" onClick={backToGames}>আরেকটি গেম খেলো</button>
+              <button className="btn mg-play-again" onClick={backToGames}>আরেকটি গেম খেলো</button>
             </div>
           )}
         </section>
