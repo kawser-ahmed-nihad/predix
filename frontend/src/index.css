@@ -516,3 +516,50 @@ p {
 .mg-reveal-cups span.found{background:#2e9e5b20;outline:2px solid var(--ok);transform:translateY(-5px)}
 .mg-reveal-cups small{font-size:11px;color:var(--hint);font-weight:600}
 .mg-reveal-cups span.found small{color:var(--ok)}
+
+
+/* Premium, in-place mini-game presentation */
+.mg-play-premium{position:relative;overflow:hidden;padding:18px 16px 20px;background:linear-gradient(155deg,#142b3b 0%,#0d1c28 65%,#132735 100%);border:1px solid #ffffff12;box-shadow:0 14px 35px #0002;color:#f5f8fc}
+.mg-play-premium .hint,.mg-play-premium .mg-back{color:#a9bac8}
+.mg-play-premium .mg-back{font-weight:600;margin-bottom:14px}
+.mg-game-topline{display:flex;align-items:center;justify-content:space-between;margin:0 auto 10px;max-width:290px}
+.mg-play-premium .mg-game-icon{width:54px;height:54px;margin:0;border-radius:16px;box-shadow:0 7px 18px #0003}
+.mg-live-pill{font-size:9px;letter-spacing:1.2px;color:#7ce0b0;background:#37b98218;border:1px solid #37b98255;border-radius:20px;padding:6px 9px;font-weight:800}
+.mg-play-premium>h2{font-size:23px;letter-spacing:.1px}
+.mg-play-premium .mg-options{margin:18px 0 13px;gap:10px}
+.mg-play-premium .mg-options button{background:#203546;border:1px solid #ffffff20;color:#f4f7fb;border-radius:13px;min-height:54px;font-size:16px;transition:transform .15s,border-color .15s,background .15s}
+.mg-play-premium .mg-options button:active{transform:scale(.97)}
+.mg-play-premium .mg-options button.chosen{background:#147fb0;border-color:#65caff;color:#fff}
+.mg-play-premium .mg-card-display{background:linear-gradient(145deg,#fff,#dce6ef);color:#15293a;border:4px solid #e5b94f;border-radius:15px;box-shadow:0 10px 24px #0004}
+.mg-reveal-stage{min-height:175px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin:16px 0 12px;padding:16px;border-radius:16px;background:radial-gradient(ellipse at center,#ffffff0e,transparent 72%);animation:mgReveal .3s ease-out}
+.mg-reveal-stage>b{font-size:16px;color:#f5f8fc}
+.mg-reveal-stage>small{font-size:12px;color:#9fb1bf}
+.mg-coin-stage{width:116px;height:116px;perspective:850px;display:grid;place-items:center;margin:0 auto 7px}
+.mg-coin-3d{width:100px;height:100px;position:relative;transform-style:preserve-3d}
+.coin-face{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;border:6px double #ffe69a;color:#795000;background:radial-gradient(circle at 32% 25%,#fff2a6,#e9ad24 52%,#a96a05);box-shadow:inset 0 0 0 3px #fff5,0 8px 24px #0005;font-size:36px;font-weight:900;text-shadow:0 1px #fff8}
+.coin-face small{font-size:9px;letter-spacing:2px;margin-top:-2px}
+.coin-tail{transform:rotateY(180deg);background:radial-gradient(circle at 32% 25%,#fff0a0,#d99818 52%,#875207)}
+.mg-coin-stage.spinning .mg-coin-3d{animation:coinToss 1.8s cubic-bezier(.18,.72,.2,1) both}
+.mg-coin-stage.landed.land-head .mg-coin-3d{transform:rotateY(0deg)}
+.mg-coin-stage.landed.land-tail .mg-coin-3d{transform:rotateY(180deg)}
+@keyframes coinToss{0%{transform:translateY(18px) rotateY(0) rotateZ(-18deg) scale(.82)}25%{transform:translateY(-30px) rotateY(540deg) rotateZ(8deg) scale(1.08)}55%{transform:translateY(-12px) rotateY(1260deg) rotateZ(-6deg)}82%{transform:translateY(4px) rotateY(1710deg)}100%{transform:translateY(0) rotateY(2160deg)}}
+.mg-dice-rolling{font-size:76px;animation:diceRoll .65s ease-in-out 2}
+@keyframes diceRoll{0%{transform:rotate(0) translateY(0)}30%{transform:rotate(110deg) translateY(-20px)}65%{transform:rotate(250deg) translateY(5px)}100%{transform:rotate(360deg) translateY(0)}}
+.mg-card-flipping{font-size:78px;animation:cardFlip .8s ease-in-out 2}
+@keyframes cardFlip{0%{transform:rotateY(0) scale(.9)}50%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(360deg) scale(.9)}}
+.mg-color-spinning{font-size:48px;letter-spacing:9px;animation:colorPulse .55s ease-in-out 3}
+@keyframes colorPulse{50%{transform:scale(1.22) rotate(8deg);filter:brightness(1.4)}}
+.mg-cups-shuffling{font-size:34px;white-space:nowrap;animation:cupShuffle .4s ease-in-out 4}
+@keyframes cupShuffle{0%,100%{transform:translateX(0)}25%{transform:translateX(16px)}75%{transform:translateX(-16px)}}
+.mg-rps-reveal{font-size:34px;white-space:nowrap;animation:rpsReveal .6s ease-in-out 2}
+@keyframes rpsReveal{0%{transform:scale(.7);opacity:.3}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.mg-inline-result{border-top:1px solid #ffffff20}
+.mg-play-premium .mg-result-caption,.mg-play-premium .mg-result-verdict p{color:#a9bac8}
+.mg-play-premium .mg-result-caption b,.mg-play-premium .mg-result-verdict h3{color:#f5f8fc}
+.mg-play-premium .mg-result-verdict h3{font-size:22px}
+.mg-play-premium .mg-result-balances{color:#b9c8d3}
+.mg-play-premium .mg-result-verdict p b{color:#fff}
+.mg-play-premium .mg-won{color:#65e0a0}
+.mg-play-premium .mg-play-again{margin-top:10px;border-radius:13px;background:linear-gradient(110deg,#1689bb,#16a6a0);color:#fff;box-shadow:0 7px 18px #087b9940}
+.mg-play-premium .mg-reveal-color,.mg-play-premium .mg-reveal-dice,.mg-play-premium .mg-reveal-rps{box-shadow:0 10px 24px #0004}
+@media(prefers-reduced-motion:reduce){.mg-coin-stage.spinning .mg-coin-3d,.mg-dice-rolling,.mg-card-flipping,.mg-color-spinning,.mg-cups-shuffling,.mg-rps-reveal{animation:none}}
