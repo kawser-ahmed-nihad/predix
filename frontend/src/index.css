@@ -563,3 +563,30 @@ p {
 .mg-play-premium .mg-play-again{margin-top:10px;border-radius:13px;background:linear-gradient(110deg,#1689bb,#16a6a0);color:#fff;box-shadow:0 7px 18px #087b9940}
 .mg-play-premium .mg-reveal-color,.mg-play-premium .mg-reveal-dice,.mg-play-premium .mg-reveal-rps{box-shadow:0 10px 24px #0004}
 @media(prefers-reduced-motion:reduce){.mg-coin-stage.spinning .mg-coin-3d,.mg-dice-rolling,.mg-card-flipping,.mg-color-spinning,.mg-cups-shuffling,.mg-rps-reveal{animation:none}}
+
+
+/* Real six-sided 3D dice */
+.mg-dice-scene{width:150px;height:150px;margin:8px auto 18px;display:grid;place-items:center;perspective:650px;perspective-origin:50% 45%}
+.mg-dice-cube{--dice-size:104px;position:relative;width:var(--dice-size);height:var(--dice-size);transform-style:preserve-3d;transform:translateZ(calc(var(--dice-size) / -2))}
+.mg-dice-face{position:absolute;inset:0;width:var(--dice-size);height:var(--dice-size);padding:13px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#edf1f4 58%,#cbd3da 100%);border:1px solid #ffffff;box-shadow:inset 0 2px 7px #fff, inset 0 -5px 10px #9ba8b555,0 4px 9px #0003;backface-visibility:hidden}
+.mg-dice-face i{display:block;width:13px;height:13px;align-self:center;justify-self:center;border-radius:50%}
+.mg-dice-face i.pip{background:radial-gradient(circle at 32% 28%,#555,#171d24 72%);box-shadow:inset 0 1px 2px #0008,0 1px 1px #fff}
+.mg-dice-face.front{transform:rotateY(0deg) translateZ(calc(var(--dice-size) / 2))}
+.mg-dice-face.back{transform:rotateY(180deg) translateZ(calc(var(--dice-size) / 2))}
+.mg-dice-face.right{transform:rotateY(90deg) translateZ(calc(var(--dice-size) / 2))}
+.mg-dice-face.left{transform:rotateY(-90deg) translateZ(calc(var(--dice-size) / 2))}
+.mg-dice-face.top{transform:rotateX(90deg) translateZ(calc(var(--dice-size) / 2))}
+.mg-dice-face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--dice-size) / 2))}
+.mg-dice-scene.rolling .mg-dice-cube{animation:mgRealDiceRoll 1.75s cubic-bezier(.2,.72,.22,1) both}
+@keyframes mgRealDiceRoll{0%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0) rotateY(0) rotateZ(0)}20%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(230deg) rotateY(170deg) rotateZ(35deg)}48%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(520deg) rotateY(470deg) rotateZ(-25deg)}76%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(760deg) rotateY(690deg) rotateZ(14deg)}100%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(1080deg) rotateY(900deg) rotateZ(0)}}
+.mg-dice-scene.show-1 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0deg) rotateY(0deg)}
+.mg-dice-scene.show-2 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(-90deg) rotateY(0deg)}
+.mg-dice-scene.show-3 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0deg) rotateY(-90deg)}
+.mg-dice-scene.show-4 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0deg) rotateY(90deg)}
+.mg-dice-scene.show-5 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(90deg) rotateY(0deg)}
+.mg-dice-scene.show-6 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0deg) rotateY(180deg)}
+.mg-dice-result-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;margin:6px auto 14px}
+.mg-dice-result-wrap .mg-dice-scene{margin-bottom:4px}
+.mg-dice-result-wrap>b{color:#65e0a0;font-size:16px}
+@media(max-width:420px){.mg-dice-scene{width:136px;height:136px}.mg-dice-cube{--dice-size:94px}.mg-dice-face{padding:11px;border-radius:15px}.mg-dice-face i{width:12px;height:12px}}
+@media(prefers-reduced-motion:reduce){.mg-dice-scene.rolling .mg-dice-cube{animation:none}}
