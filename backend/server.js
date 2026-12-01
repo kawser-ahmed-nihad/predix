@@ -16,6 +16,7 @@ const { startBot } = require("./src/lib/bot");
 const { adminRoutes } = require("./src/routes/admin");
 const { startJobs } = require("./src/jobs");
 const { gamesRoutes } = require("./src/routes/Game");
+const { miniGamesRoutes } = require("./src/routes/MiniGames");
 
 
 async function main() {
@@ -60,6 +61,7 @@ async function main() {
   await app.register(convertRoutes, { prefix: "/convert" });
   await app.register(adminRoutes, { prefix: "/admin" });
   await app.register(gamesRoutes, { prefix: "/games" });
+  await app.register(miniGamesRoutes, { prefix: "/mini-games" });
 
   await app.listen({ port: Number(process.env.PORT || 3000), host: "0.0.0.0" });
   startJobs(app.log);
