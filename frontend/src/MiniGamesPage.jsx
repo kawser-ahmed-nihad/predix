@@ -38,7 +38,7 @@ function ResultVisual({ game, result }) {
     return <div className={`mg-reveal-color ${result.outcome === "লাল" ? "red" : "black"}`}>{result.outcome}</div>;
   }
   if (game === "find_ball") {
-    const foundCup = Number(result.outcome.match(/\\d+/)?.[0]);
+    const foundCup = Number(result.outcome.match(/\d+/)?.[0]);
     return <div className="mg-reveal-cups">{[1, 2, 3].map((cup) => <span key={cup} className={cup === foundCup ? "found" : ""}>{cup === foundCup ? "🥎" : "🥤"}<small>কাপ {cup}</small></span>)}</div>;
   }
   return <div className="mg-reveal-rps">{CHOICE_LABELS[result.outcome] || result.outcome}</div>;
