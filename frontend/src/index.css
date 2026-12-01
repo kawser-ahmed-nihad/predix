@@ -539,19 +539,19 @@ p {
 .coin-face{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;border:6px double #ffe69a;color:#795000;background:radial-gradient(circle at 32% 25%,#fff2a6,#e9ad24 52%,#a96a05);box-shadow:inset 0 0 0 3px #fff5,0 8px 24px #0005;font-size:36px;font-weight:900;text-shadow:0 1px #fff8}
 .coin-face small{font-size:9px;letter-spacing:2px;margin-top:-2px}
 .coin-tail{transform:rotateY(180deg);background:radial-gradient(circle at 32% 25%,#fff0a0,#d99818 52%,#875207)}
-.mg-coin-stage.spinning .mg-coin-3d{animation:coinToss 1.8s cubic-bezier(.18,.72,.2,1) both}
+.mg-coin-stage.spinning .mg-coin-3d{animation:coinToss .72s linear infinite}
 .mg-coin-stage.landed.land-head .mg-coin-3d{transform:rotateY(0deg)}
 .mg-coin-stage.landed.land-tail .mg-coin-3d{transform:rotateY(180deg)}
-@keyframes coinToss{0%{transform:translateY(18px) rotateY(0) rotateZ(-18deg) scale(.82)}25%{transform:translateY(-30px) rotateY(540deg) rotateZ(8deg) scale(1.08)}55%{transform:translateY(-12px) rotateY(1260deg) rotateZ(-6deg)}82%{transform:translateY(4px) rotateY(1710deg)}100%{transform:translateY(0) rotateY(2160deg)}}
-.mg-dice-rolling{font-size:76px;animation:diceRoll .65s ease-in-out 2}
+@keyframes coinToss{0%{transform:translateY(0) rotateY(0) rotateZ(-8deg)}25%{transform:translateY(-17px) rotateY(90deg) rotateZ(0) scale(1.05)}50%{transform:translateY(0) rotateY(180deg) rotateZ(8deg)}75%{transform:translateY(-17px) rotateY(270deg) rotateZ(0) scale(1.05)}100%{transform:translateY(0) rotateY(360deg) rotateZ(-8deg)}}
+.mg-dice-rolling{font-size:76px;animation:diceRoll .65s ease-in-out infinite}
 @keyframes diceRoll{0%{transform:rotate(0) translateY(0)}30%{transform:rotate(110deg) translateY(-20px)}65%{transform:rotate(250deg) translateY(5px)}100%{transform:rotate(360deg) translateY(0)}}
-.mg-card-flipping{font-size:78px;animation:cardFlip .8s ease-in-out 2}
+.mg-card-flipping{font-size:78px;animation:cardFlip .8s ease-in-out infinite}
 @keyframes cardFlip{0%{transform:rotateY(0) scale(.9)}50%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(360deg) scale(.9)}}
-.mg-color-spinning{font-size:48px;letter-spacing:9px;animation:colorPulse .55s ease-in-out 3}
+.mg-color-spinning{font-size:48px;letter-spacing:9px;animation:colorPulse .55s ease-in-out infinite}
 @keyframes colorPulse{50%{transform:scale(1.22) rotate(8deg);filter:brightness(1.4)}}
-.mg-cups-shuffling{font-size:34px;white-space:nowrap;animation:cupShuffle .4s ease-in-out 4}
+.mg-cups-shuffling{font-size:34px;white-space:nowrap;animation:cupShuffle .4s ease-in-out infinite}
 @keyframes cupShuffle{0%,100%{transform:translateX(0)}25%{transform:translateX(16px)}75%{transform:translateX(-16px)}}
-.mg-rps-reveal{font-size:34px;white-space:nowrap;animation:rpsReveal .6s ease-in-out 2}
+.mg-rps-reveal{font-size:34px;white-space:nowrap;animation:rpsReveal .6s ease-in-out infinite}
 @keyframes rpsReveal{0%{transform:scale(.7);opacity:.3}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 .mg-inline-result{border-top:1px solid #ffffff20}
 .mg-play-premium .mg-result-caption,.mg-play-premium .mg-result-verdict p{color:#a9bac8}
@@ -577,8 +577,8 @@ p {
 .mg-dice-face.left{transform:rotateY(-90deg) translateZ(calc(var(--dice-size) / 2))}
 .mg-dice-face.top{transform:rotateX(90deg) translateZ(calc(var(--dice-size) / 2))}
 .mg-dice-face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--dice-size) / 2))}
-.mg-dice-scene.rolling .mg-dice-cube{animation:mgRealDiceRoll 1.75s cubic-bezier(.2,.72,.22,1) both}
-@keyframes mgRealDiceRoll{0%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0) rotateY(0) rotateZ(0)}20%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(230deg) rotateY(170deg) rotateZ(35deg)}48%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(520deg) rotateY(470deg) rotateZ(-25deg)}76%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(760deg) rotateY(690deg) rotateZ(14deg)}100%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(1080deg) rotateY(900deg) rotateZ(0)}}
+.mg-dice-scene.rolling .mg-dice-cube{animation:mgRealDiceRoll 1.15s linear infinite}
+@keyframes mgRealDiceRoll{0%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0) rotateY(0) rotateZ(0)}25%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(90deg) rotateY(90deg) rotateZ(25deg)}50%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(180deg) rotateY(180deg) rotateZ(0)}75%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(270deg) rotateY(270deg) rotateZ(-25deg)}100%{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(360deg) rotateY(360deg) rotateZ(0)}}
 .mg-dice-scene.show-1 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0deg) rotateY(0deg)}
 .mg-dice-scene.show-2 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(-90deg) rotateY(0deg)}
 .mg-dice-scene.show-3 .mg-dice-cube{transform:translateZ(calc(var(--dice-size) / -2)) rotateX(0deg) rotateY(-90deg)}
