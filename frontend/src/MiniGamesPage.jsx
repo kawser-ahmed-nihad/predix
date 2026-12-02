@@ -22,6 +22,7 @@ const CHOICE_LABELS = {
   heads: "Head", tails: "Tail", higher: "Higher", lower: "Lower", same: "Same",
   red: "লাল", black: "কালো", rock: "পাথর", paper: "কাগজ", scissors: "কাঁচি",
 };
+
 const cardLabel = (n) => String(n); // numeric cards only: 2-10
 
 const DICE_FACES = [
