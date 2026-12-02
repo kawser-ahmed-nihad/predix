@@ -59,7 +59,7 @@ function rng(seed) {
   };
 }
 const pick = (r, n) => Math.floor(r() * n);
-const cardName = (n) => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[n] || String(n));
+const cardName = (n) => String(n);
 
 async function getInfo(db, userId) {
   const since = dayStartBD();
@@ -117,7 +117,7 @@ async function miniGamesRoutes(app) {
 
         const seed = Math.floor(Math.random() * 2147483647);
         const status = game === "higher_lower"
-          ? `MG_OPEN|${game}|${2 + pick(rng(seed), 13)}`
+          ? `MG_OPEN|${game}|${2 + pick(rng(seed), 9)}`
           : `MG_OPEN|${game}`;
         const updated = await tx.user.update({
           where: { id: req.user.uid },
@@ -187,7 +187,7 @@ async function miniGamesRoutes(app) {
         } else if (game === "higher_lower") {
           const first = Number(parts[2]);
           r(); // The first random value was already used to deal the opening card.
-          const second = 2 + pick(r, 13);
+          const second = 2 + pick(r, 9);
           outcome = second > first ? "higher" : second < first ? "lower" : "same";
           win = choice === outcome;
           displayOutcome = `${cardName(first)} → ${cardName(second)}`;
