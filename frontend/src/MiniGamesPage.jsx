@@ -22,7 +22,7 @@ const CHOICE_LABELS = {
   heads: "Head", tails: "Tail", higher: "Higher", lower: "Lower", same: "Same",
   red: "লাল", black: "কালো", rock: "পাথর", paper: "কাগজ", scissors: "কাঁচি",
 };
-const cardLabel = (n) => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[n] || String(n));
+const cardLabel = (n) => String(n);
 
 const DICE_FACES = [
   { value: 1, dots: [5] },
